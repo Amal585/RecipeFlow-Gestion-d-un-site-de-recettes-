@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RecipeFlow - Administration</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage" class="login-container">
+    <div class="login-card">
+        <div class="logo-container">
+            <div class="logo">
+                <i class="fas fa-utensils"></i>
+                <span>RecipeFlow</span>
+            </div>
+            <h1>Administration des Recettes</h1>
+            <p>Gérez vos recettes, catégories et ingrédients en toute simplicité</p>
+        </div>
+        
+        <div id="error" class="alert hidden"></div>
+        
+        <div class="form-group">
+            <label for="email">Email</label>
+            <div class="input-with-icon">
+                <i class="fas fa-envelope"></i>
+                <input id="email" type="email" placeholder="admin@recipeflow.com">
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="password">Mot de passe</label>
+            <div class="input-with-icon">
+                <i class="fas fa-lock"></i>
+                <input id="password" type="password" placeholder="••••••••">
+                <button type="button" class="toggle-password" onclick="togglePassword()">
+                    <i class="fas fa-eye"></i>
+                </button>
+            </div>
+        </div>
+        
+        <button class="btn-login" onclick="login()">
+            <i class="fas fa-sign-in-alt"></i> Se connecter
+        </button>
+        
+        <!-- SECTION SUPPRIMÉE ICI -->
+        
+    </div>
+    
+    <div class="login-footer">
+        <p>&copy; 2024 RecipeFlow. Tous droits réservés.</p>
+    </div>
+</div>
+
+<!-- APP ADMIN -->
+<div id="appAdmin" class="app-container hidden">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-utensils"></i>
+                <div class="logo-text">
+                    <h2>RecipeFlow</h2>
+                    <p>Administration</p>
+                </div>
+            </div>
+            
+            <div class="user-info">
+                <div class="user-avatar">
+                    <i class="fas fa-user-circle"></i>
+                </div>
+                <div class="user-details">
+                    <span id="currentUserName">Administrateur</span>
+                    <span class="user-role">Administrateur</span>
+                </div>
+            </div>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <h3 class="nav-section-title">Tableau de bord</h3>
+                <a href="#" class="nav-item active" onclick="showPage('dashboard')">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showPage('statistics')">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Statistiques</span>
+                </a>
+            </div>
+            
+            <div class="nav-section">
+                <h3 class="nav-section-title">Gestion</h3>
+                <a href="#" class="nav-item" onclick="showPage('recipes')">
+                    <i class="fas fa-book"></i>
+                    <span>Recettes</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showPage('categories')">
+                    <i class="fas fa-tags"></i>
+                    <span>Catégories</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showPage('ingredients')">
+                    <i class="fas fa-carrot"></i>
+                    <span>Ingrédients</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showPage('chefs')">
+                    <i class="fas fa-user-tie"></i>
+                    <span>Chefs</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showPage('messages')">
+                    <i class="fas fa-comments"></i>
+                    <span>Messages</span>
+                    <span id="unreadMessagesBadge" class="nav-badge hidden">0</span>
+                </a>
+            </div>
+            
+            <div class="nav-section">
+                <h3 class="nav-section-title">Paramètres</h3>
+                <a href="#" class="nav-item" onclick="showPage('settings')">
+                    <i class="fas fa-cog"></i>
+                    <span>Paramètres</span>
+                </a>
+                <a href="#" class="nav-item" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Déconnexion</span>
+                </a>
+            </div>
+        </nav>
+    </aside>
+    
+    <div class="main-content">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="menu-toggle" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="page-title-container">
+                    <h1 id="currentPageTitle">Tableau de bord</h1>
+                    <p id="currentPageSubtitle">Vue d'ensemble de votre plateforme</p>
+                </div>
+            </div>
+            
+            <div class="topbar-right">
+                <div class="search-container">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Rechercher...">
+                </div>
+                
+                <div class="notifications">
+                    <button class="notification-btn">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-count" id="notificationCount">3</span>
+                    </button>
+                </div>
+                
+                <div class="user-menu">
+                    <button class="user-btn" onclick="toggleUserMenu()">
+                        <div class="user-avatar-small">
+                            <i class="fas fa-user-circle"></i>
+                        </div>
+                        <span>Administrateur</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="user-dropdown hidden">
+                        <a href="#"><i class="fas fa-user"></i> Mon profil</a>
+                        <a href="#"><i class="fas fa-cog"></i> Paramètres</a>
+                        <div class="divider"></div>
+                        <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Déconnexion</a>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <main class="content-area">
+            <!-- DASHBOARD -->
+            <section id="dashboard" class="page-content">
+                <div class="welcome-section">
+                    <h2>Bonjour, <span id="adminName">Administrateur</span> 👋</h2>
+                    <p>Voici un aperçu de votre plateforme RecipeFlow</p>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-book"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="k1">0</h3>
+                            <p>Recettes</p>
+                        </div>
+                        <div class="stat-trend up">
+                            <i class="fas fa-arrow-up"></i> 12%
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-tags"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="k2">0</h3>
+                            <p>Catégories</p>
+                        </div>
+                        <div class="stat-trend up">
+                            <i class="fas fa-arrow-up"></i> 5%
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-carrot"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="k3">0</h3>
+                            <p>Ingrédients</p>
+                        </div>
+                        <div class="stat-trend up">
+                            <i class="fas fa-arrow-up"></i> 8%
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-comments"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="k4">0</h3>
+                            <p>Messages</p>
+                        </div>
+                        <div class="stat-trend down">
+                            <i class="fas fa-arrow-down"></i> 3%
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="charts-section">
+                    <div class="chart-card large">
+                        <div class="chart-header">
+                            <h3>Activité des recettes</h3>
+                            <select class="chart-period">
+                                <option>7 derniers jours</option>
+                                <option>30 derniers jours</option>
+                                <option>Cette année</option>
+                            </select>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="activityChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Recettes par catégorie</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="recent-section">
+                    <div class="recent-card">
+                        <div class="recent-header">
+                            <h3>Recettes récentes</h3>
+                            <a href="#" onclick="showPage('recipes')" class="view-all">Voir tout</a>
+                        </div>
+                        <div class="recent-list" id="recentRecipes"></div>
+                    </div>
+                    
+                    <div class="recent-card">
+                        <div class="recent-header">
+                            <h3>Messages récents</h3>
+                            <a href="#" onclick="showPage('messages')" class="view-all">Voir tout</a>
+                        </div>
+                        <div class="recent-list" id="recentMessages"></div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- STATISTIQUES -->
+            <section id="statistics" class="page-content hidden">
+                <div class="page-header">
+                    <h2>Statistiques détaillées</h2>
+                    <p>Analyses et visualisations de vos données</p>
+                </div>
+                
+                <div class="stats-filters">
+                    <div class="filter-group">
+                        <label>Période :</label>
+                        <select id="statsPeriod">
+                            <option value="week">Cette semaine</option>
+                            <option value="month" selected>Ce mois</option>
+                            <option value="quarter">Ce trimestre</option>
+                            <option value="year">Cette année</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label>Type de données :</label>
+                        <select id="statsType">
+                            <option value="recipes" selected>Recettes</option>
+                            <option value="views">Vues</option>
+                            <option value="messages">Messages</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="charts-grid">
+                    <div class="chart-card full">
+                        <div class="chart-header">
+                            <h3>Évolution des recettes</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="trendChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Popularité des catégories</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="popularityChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>Distribution des difficultés</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="difficultyChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="data-table">
+                    <h3>Données statistiques</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Métrique</th>
+                                <th>Valeur</th>
+                                <th>Évolution</th>
+                                <th>Tendance</th>
+                            </tr>
+                        </thead>
+                        <tbody id="statsTable">
+                            <!-- Les données seront insérées ici -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            
+            <!-- RECETTES -->
+            <section id="recipes" class="page-content hidden">
+                <div class="page-header">
+                    <h2>Gestion des recettes</h2>
+                    <p>Créez, modifiez et gérez vos recettes</p>
+                </div>
+                
+                <div class="action-bar">
+                    <button class="btn-primary" onclick="showRecipeForm()">
+                        <i class="fas fa-plus"></i> Nouvelle recette
+                    </button>
+                    <div class="search-bar">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Rechercher une recette..." id="recipeSearch">
+                    </div>
+                </div>
+                
+                <!-- Formulaire de recette (caché par défaut) -->
+                <div id="recipeForm" class="form-card hidden">
+                    <div class="form-header">
+                        <h3><i class="fas fa-edit"></i> Ajouter une recette</h3>
+                        <button class="btn-close" onclick="hideRecipeForm()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="form-body">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="recipeName">Nom de la recette *</label>
+                                <input type="text" id="recipeName" placeholder="Ex: Soupe à l'oignon gratinée">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="recipeCategory">Catégorie *</label>
+                                <select id="recipeCategory">
+                                    <option value="">Sélectionner une catégorie</option>
+                                    <!-- Les catégories seront chargées dynamiquement -->
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="recipePrepTime">Temps de préparation *</label>
+                                <div class="input-with-unit">
+                                    <input type="number" id="recipePrepTime" placeholder="30">
+                                    <span>minutes</span>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="recipeCookTime">Temps de cuisson</label>
+                                <div class="input-with-unit">
+                                    <input type="number" id="recipeCookTime" placeholder="45">
+                                    <span>minutes</span>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="recipeServings">Nombre de personnes *</label>
+                                <input type="number" id="recipeServings" placeholder="4">
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="recipeDifficulty">Niveau de difficulté *</label>
+                                <select id="recipeDifficulty">
+                                    <option value="Facile">Facile</option>
+                                    <option value="Moyen">Moyen</option>
+                                    <option value="Difficile">Difficile</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="recipeChef">Chef (optionnel)</label>
+                                <select id="recipeChef">
+                                    <option value="">Sélectionner un chef</option>
+                                    <!-- Les chefs seront chargés dynamiquement -->
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="recipeDescription">Description *</label>
+                            <textarea id="recipeDescription" rows="3" placeholder="Décrivez brièvement la recette..."></textarea>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="recipeIngredients">Ingrédients * (un par ligne)</label>
+                                <textarea id="recipeIngredients" rows="6" placeholder="Ex:
+- 4 oignons
+- 50g de beurre
+- 1L de bouillon de bœuf
+- 4 tranches de pain
+- 100g de gruyère râpé"></textarea>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="recipeInstructions">Instructions * (une étape par ligne)</label>
+                                <textarea id="recipeInstructions" rows="6" placeholder="Ex:
+1. Éplucher et émincer les oignons
+2. Faire fondre le beurre dans une cocotte
+3. Ajouter les oignons et faire revenir
+4. Verser le bouillon et laisser mijoter 30 min"></textarea>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="recipeNotes">Notes et conseils</label>
+                            <textarea id="recipeNotes" rows="3" placeholder="Ajoutez des conseils, astuces ou variations..."></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="recipeImage">Image de la recette (URL)</label>
+                            <input type="text" id="recipeImage" placeholder="https://exemple.com/image.jpg">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="recipeStatus">Statut</label>
+                            <div class="radio-group">
+                                <label class="radio-label">
+                                    <input type="radio" name="recipeStatus" value="Publiée" checked>
+                                    <span class="radio-custom"></span>
+                                    Publiée
+                                </label>
+                                <label class="radio-label">
+                                    <input type="radio" name="recipeStatus" value="Brouillon">
+                                    <span class="radio-custom"></span>
+                                    Brouillon
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-footer">
+                        <button class="btn-secondary" onclick="hideRecipeForm()">Annuler</button>
+                        <button class="btn-primary" onclick="saveRecipe()">
+                            <i class="fas fa-save"></i> Enregistrer la recette
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Liste des recettes -->
+                <div class="recipes-grid" id="recipesList">
+                    <!-- Les recettes seront chargées dynamiquement -->
+                </div>
+                
+                <div id="emptyRecipes" class="empty-state hidden">
+                    <i class="fas fa-book"></i>
+                    <h3>Aucune recette</h3>
+                    <p>Commencez par créer votre première recette !</p>
+                    <button class="btn-primary" onclick="showRecipeForm()">
+                        <i class="fas fa-plus"></i> Créer une recette
+                    </button>
+                </div>
+            </section>
+            
+            <!-- CATÉGORIES -->
+            <section id="categories" class="page-content hidden">
+                <div class="page-header">
+                    <h2>Catégories de recettes</h2>
+                    <p>Organisez vos recettes par catégories</p>
+                </div>
+                
+                <div class="action-bar">
+                    <button class="btn-primary" onclick="showCategoryForm()">
+                        <i class="fas fa-plus"></i> Nouvelle catégorie
+                    </button>
+                </div>
+                
+                <!-- Formulaire de catégorie -->
+                <div id="categoryForm" class="form-card hidden">
+                    <div class="form-header">
+                        <h3><i class="fas fa-tag"></i> Ajouter une catégorie</h3>
+                        <button class="btn-close" onclick="hideCategoryForm()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="form-body">
+                        <div class="form-group">
+                            <label for="categoryName">Nom de la catégorie *</label>
+                            <input type="text" id="categoryName" placeholder="Ex: Desserts français">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="categoryDescription">Description</label>
+                            <textarea id="categoryDescription" rows="3" placeholder="Décrivez cette catégorie..."></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="categoryColor">Couleur de la catégorie</label>
+                            <div class="color-picker">
+                                <div class="color-option" style="background: #4CAF50;" onclick="selectColor('#4CAF50')"></div>
+                                <div class="color-option" style="background: #2196F3;" onclick="selectColor('#2196F3')"></div>
+                                <div class="color-option" style="background: #FF9800;" onclick="selectColor('#FF9800')"></div>
+                                <div class="color-option" style="background: #9C27B0;" onclick="selectColor('#9C27B0')"></div>
+                                <div class="color-option" style="background: #F44336;" onclick="selectColor('#F44336')"></div>
+                                <input type="text" id="categoryColor" value="#4CAF50" hidden>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-footer">
+                        <button class="btn-secondary" onclick="hideCategoryForm()">Annuler</button>
+                        <button class="btn-primary" onclick="saveCategory()">
+                            <i class="fas fa-save"></i> Enregistrer
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Liste des catégories -->
+                <div class="categories-grid" id="categoriesList">
+                    <!-- Les catégories seront chargées dynamiquement -->
+                </div>
+            </section>
+            
+            <!-- INGRÉDIENTS -->
+            <section id="ingredients" class="page-content hidden">
+                <div class="page-header">
+                    <h2>Gestion des ingrédients</h2>
+                    <p>Créez et gérez votre bibliothèque d'ingrédients</p>
+                </div>
+                
+                <div class="action-bar">
+                    <button class="btn-primary" onclick="showIngredientForm()">
+                        <i class="fas fa-plus"></i> Nouvel ingrédient
+                    </button>
+                    <div class="search-bar">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Rechercher un ingrédient..." id="ingredientSearch">
+                    </div>
+                </div>
+                
+                <!-- Formulaire d'ingrédient -->
+                <div id="ingredientForm" class="form-card hidden">
+                    <div class="form-header">
+                        <h3><i class="fas fa-carrot"></i> Ajouter un ingrédient</h3>
+                        <button class="btn-close" onclick="hideIngredientForm()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="form-body">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="ingredientName">Nom de l'ingrédient *</label>
+                                <input type="text" id="ingredientName" placeholder="Ex: Tomate cerise">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="ingredientCategory">Catégorie</label>
+                                <select id="ingredientCategory">
+                                    <option value="">Sélectionner une catégorie</option>
+                                    <option value="Légumes">Légumes</option>
+                                    <option value="Fruits">Fruits</option>
+                                    <option value="Viandes">Viandes</option>
+                                    <option value="Poissons">Poissons</option>
+                                    <option value="Épices">Épices</option>
+                                    <option value="Produits laitiers">Produits laitiers</option>
+                                    <option value="Féculents">Féculents</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="ingredientDescription">Description</label>
+                            <textarea id="ingredientDescription" rows="3" placeholder="Description de l'ingrédient..."></textarea>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="ingredientUnit">Unité de mesure</label>
+                                <select id="ingredientUnit">
+                                    <option value="">Aucune unité</option>
+                                    <option value="g">Grammes (g)</option>
+                                    <option value="kg">Kilogrammes (kg)</option>
+                                    <option value="mL">Millilitres (mL)</option>
+                                    <option value="L">Litres (L)</option>
+                                    <option value="c.à.s">Cuillère à soupe</option>
+                                    <option value="c.à.c">Cuillère à café</option>
+                                    <option value="unité">Unité</option>
+                                    <option value="tranche">Tranche</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="ingredientCalories">Calories (pour 100g)</label>
+                                <input type="number" id="ingredientCalories" placeholder="Ex: 18">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-footer">
+                        <button class="btn-secondary" onclick="hideIngredientForm()">Annuler</button>
+                        <button class="btn-primary" onclick="saveIngredient()">
+                            <i class="fas fa-save"></i> Enregistrer
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Liste des ingrédients -->
+                <div class="ingredients-list" id="ingredientsList">
+                    <!-- Les ingrédients seront chargés dynamiquement -->
+                </div>
+            </section>
+            
+            <!-- CHEFS -->
+            <section id="chefs" class="page-content hidden">
+                <div class="page-header">
+                    <h2>Gestion des chefs</h2>
+                    <p>Gérez les chefs de votre plateforme</p>
+                </div>
+                
+                <div class="action-bar">
+                    <button class="btn-primary" onclick="showChefForm()">
+                        <i class="fas fa-plus"></i> Nouveau chef
+                    </button>
+                </div>
+                
+                <!-- Formulaire de chef -->
+                <div id="chefForm" class="form-card hidden">
+                    <div class="form-header">
+                        <h3><i class="fas fa-user-tie"></i> Ajouter un chef</h3>
+                        <button class="btn-close" onclick="hideChefForm()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="form-body">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="chefName">Nom du chef *</label>
+                                <input type="text" id="chefName" placeholder="Ex: Jean Dupont">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="chefSpecialty">Spécialité</label>
+                                <input type="text" id="chefSpecialty" placeholder="Ex: Cuisine française">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="chefBio">Biographie</label>
+                            <textarea id="chefBio" rows="4" placeholder="Présentez le chef..."></textarea>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="chefExperience">Années d'expérience</label>
+                                <input type="number" id="chefExperience" placeholder="Ex: 10">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="chefEmail">Email de contact</label>
+                                <input type="email" id="chefEmail" placeholder="chef@exemple.com">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="chefImage">Photo du chef (URL)</label>
+                            <input type="text" id="chefImage" placeholder="https://exemple.com/photo.jpg">
+                        </div>
+                    </div>
+                    
+                    <div class="form-footer">
+                        <button class="btn-secondary" onclick="hideChefForm()">Annuler</button>
+                        <button class="btn-primary" onclick="saveChef()">
+                            <i class="fas fa-save"></i> Enregistrer
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Liste des chefs -->
+                <div class="chefs-grid" id="chefsList">
+                    <!-- Les chefs seront chargés dynamiquement -->
+                </div>
+            </section>
+            
+            <!-- MESSAGES -->
+            <section id="messages" class="page-content hidden">
+                <div class="page-header">
+                    <h2>Messages des utilisateurs</h2>
+                    <p>Gérez les messages et commentaires</p>
+                </div>
+                
+                <div class="messages-container">
+                    <div class="messages-sidebar">
+                        <div class="messages-filters">
+                            <button class="filter-btn active" onclick="filterMessages('all')">
+                                <i class="fas fa-inbox"></i> Tous
+                            </button>
+                            <button class="filter-btn" onclick="filterMessages('unread')">
+                                <i class="fas fa-envelope"></i> Non lus
+                                <span class="badge" id="unreadCount">0</span>
+                            </button>
+                            <button class="filter-btn" onclick="filterMessages('read')">
+                                <i class="fas fa-envelope-open"></i> Lus
+                            </button>
+                        </div>
+                        
+                        <div class="messages-list" id="messagesList">
+                            <!-- Les messages seront chargés dynamiquement -->
+                        </div>
+                    </div>
+                    
+                    <div class="message-detail" id="messageDetail">
+                        <div class="message-empty">
+                            <i class="fas fa-comments"></i>
+                            <h3>Sélectionnez un message</h3>
+                            <p>Cliquez sur un message pour lire son contenu</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- PARAMÈTRES -->
+            <section id="settings" class="page-content hidden">
+                <div class="page-header">
+                    <h2>Paramètres du système</h2>
+                    <p>Configurez votre plateforme RecipeFlow</p>
+                </div>
+                
+                <div class="settings-tabs">
+                    <div class="tab-nav">
+                        <button class="tab-btn active" onclick="showTab('general')">
+                            <i class="fas fa-cog"></i> Général
+                        </button>
+                        <button class="tab-btn" onclick="showTab('users')">
+                            <i class="fas fa-users"></i> Utilisateurs
+                        </button>
+                        <button class="tab-btn" onclick="showTab('appearance')">
+                            <i class="fas fa-palette"></i> Apparence
+                        </button>
+                        <button class="tab-btn" onclick="showTab('notifications')">
+                            <i class="fas fa-bell"></i> Notifications
+                        </button>
+                    </div>
+                    
+                    <div class="tab-content">
+                        <div id="generalTab" class="tab-pane active">
+                            <h3>Paramètres généraux</h3>
+                            <div class="form-card">
+                                <div class="form-group">
+                                    <label for="siteName">Nom du site</label>
+                                    <input type="text" id="siteName" value="RecipeFlow">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="siteDescription">Description du site</label>
+                                    <textarea id="siteDescription" rows="3">Plateforme de gestion de recettes culinaires</textarea>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="adminEmail">Email administrateur</label>
+                                    <input type="email" id="adminEmail" value="admin@recipeflow.com">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="timezone">Fuseau horaire</label>
+                                    <select id="timezone">
+                                        <option value="Europe/Paris" selected>Europe/Paris (GMT+1)</option>
+                                        <option value="UTC">UTC</option>
+                                        <option value="America/New_York">America/New_York (GMT-5)</option>
+                                    </select>
+                                </div>
+                                
+                                <button class="btn-primary">
+                                    <i class="fas fa-save"></i> Enregistrer les modifications
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div id="usersTab" class="tab-pane hidden">
+                            <h3>Gestion des utilisateurs</h3>
+                            <div class="users-list">
+                                <!-- Liste des utilisateurs -->
+                            </div>
+                        </div>
+                        
+                        <div id="appearanceTab" class="tab-pane hidden">
+                            <h3>Apparence</h3>
+                            <!-- Options d'apparence -->
+                        </div>
+                        
+                        <div id="notificationsTab" class="tab-pane hidden">
+                            <h3>Notifications</h3>
+                            <!-- Options de notifications -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<!-- APP USER -->
+<div id="appUser" class="app-container hidden">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-utensils"></i>
+                <div class="logo-text">
+                    <h2>RecipeFlow</h2>
+                    <p>Consultation</p>
+                </div>
+            </div>
+            
+            <div class="user-info">
+                <div class="user-avatar">
+                    <i class="fas fa-user-circle"></i>
+                </div>
+                <div class="user-details">
+                    <span id="userName">Utilisateur</span>
+                    <span class="user-role">Consultant</span>
+                </div>
+            </div>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <h3 class="nav-section-title">Navigation</h3>
+                <a href="#" class="nav-item active" onclick="showUserPage('userRecipes')">
+                    <i class="fas fa-book"></i>
+                    <span>Recettes</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showUserPage('userCategories')">
+                    <i class="fas fa-tags"></i>
+                    <span>Catégories</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showUserPage('userIngredients')">
+                    <i class="fas fa-carrot"></i>
+                    <span>Ingrédients</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showUserPage('userChefs')">
+                    <i class="fas fa-user-tie"></i>
+                    <span>Chefs</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showUserPage('userContact')">
+                    <i class="fas fa-envelope"></i>
+                    <span>Contact</span>
+                </a>
+            </div>
+            
+            <div class="nav-section">
+                <h3 class="nav-section-title">Compte</h3>
+                <a href="#" class="nav-item" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Déconnexion</span>
+                </a>
+            </div>
+        </nav>
+    </aside>
+    
+    <div class="main-content">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="menu-toggle" onclick="toggleUserSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="page-title-container">
+                    <h1 id="userPageTitle">Recettes</h1>
+                    <p id="userPageSubtitle">Découvrez nos délicieuses recettes</p>
+                </div>
+            </div>
+            
+            <div class="topbar-right">
+                <div class="search-container">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Rechercher une recette..." id="userSearch">
+                </div>
+                
+                <div class="user-badge">
+                    <span>Mode Consultation</span>
+                </div>
+            </div>
+        </header>
+        
+        <main class="content-area">
+            <!-- RECETTES USER -->
+            <section id="userRecipes" class="page-content">
+                <div class="welcome-section">
+                    <h2>Bienvenue sur RecipeFlow !</h2>
+                    <p>Découvrez notre collection de recettes culinaires</p>
+                </div>
+                
+                <div class="user-filters">
+                    <div class="filter-group">
+                        <label>Catégorie :</label>
+                        <select id="userCategoryFilter">
+                            <option value="">Toutes les catégories</option>
+                            <!-- Catégories chargées dynamiquement -->
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label>Difficulté :</label>
+                        <select id="userDifficultyFilter">
+                            <option value="">Tous les niveaux</option>
+                            <option value="Facile">Facile</option>
+                            <option value="Moyen">Moyen</option>
+                            <option value="Difficile">Difficile</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label>Temps :</label>
+                        <select id="userTimeFilter">
+                            <option value="">Tous les temps</option>
+                            <option value="15">Moins de 15 min</option>
+                            <option value="30">Moins de 30 min</option>
+                            <option value="60">Moins d'1 heure</option>
+                            <option value="120">Moins de 2 heures</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="recipes-grid" id="userRecipesList">
+                    <!-- Les recettes seront chargées dynamiquement -->
+                </div>
+                
+                <div id="emptyUserRecipes" class="empty-state hidden">
+                    <i class="fas fa-book"></i>
+                    <h3>Aucune recette disponible</h3>
+                    <p>Aucune recette ne correspond à vos critères de recherche.</p>
+                </div>
+            </section>
+            
+            <!-- CATÉGORIES USER -->
+            <section id="userCategories" class="page-content hidden">
+                <div class="page-header">
+                    <h2>Catégories de recettes</h2>
+                    <p>Parcourez nos recettes par catégories</p>
+                </div>
+                
+                <div class="categories-grid" id="userCategoriesList">
+                    <!-- Les catégories seront chargées dynamiquement -->
+                </div>
+            </section>
+            
+            <!-- INGRÉDIENTS USER -->
+            <section id="userIngredients" class="page-content hidden">
+                <div class="page-header">
+                    <h2>Bibliothèque d'ingrédients</h2>
+                    <p>Découvrez tous les ingrédients disponibles</p>
+                </div>
+                
+                <div class="ingredients-grid" id="userIngredientsList">
+                    <!-- Les ingrédients seront chargés dynamiquement -->
+                </div>
+            </section>
+            
+            <!-- CHEFS USER -->
+            <section id="userChefs" class="page-content hidden">
+                <div class="page-header">
+                    <h2>Nos chefs cuisiniers</h2>
+                    <p>Rencontrez nos experts culinaires</p>
+                </div>
+                
+                <div class="chefs-grid" id="userChefsList">
+                    <!-- Les chefs seront chargés dynamiquement -->
+                </div>
+            </section>
+            
+            <!-- CONTACT USER -->
+            <section id="userContact" class="page-content hidden">
+                <div class="page-header">
+                    <h2>Contactez-nous</h2>
+                    <p>Nous sommes à votre écoute pour toute question</p>
+                </div>
+                
+                <div class="form-card">
+                    <div class="form-header">
+                        <h3><i class="fas fa-envelope"></i> Envoyer un message</h3>
+                    </div>
+                    
+                    <div class="form-body">
+                        <div class="alert info">
+                            <i class="fas fa-info-circle"></i>
+                            <p>En mode consultation, vous pouvez seulement envoyer des messages à l'administrateur.</p>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="userMessageSubject">Sujet *</label>
+                            <input type="text" id="userMessageSubject" placeholder="Sujet de votre message">
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="userMessageName">Votre nom *</label>
+                                <input type="text" id="userMessageName" placeholder="Votre nom">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="userMessageEmail">Votre email *</label>
+                                <input type="email" id="userMessageEmail" placeholder="votre@email.com">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="userMessageType">Type de message</label>
+                            <select id="userMessageType">
+                                <option value="Question">Question</option>
+                                <option value="Suggestion">Suggestion</option>
+                                <option value="Problème">Problème technique</option>
+                                <option value="Autre">Autre</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="userMessageContent">Message *</label>
+                            <textarea id="userMessageContent" rows="6" placeholder="Écrivez votre message ici..."></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="form-footer">
+                        <button class="btn-primary" onclick="sendUserMessage()">
+                            <i class="fas fa-paper-plane"></i> Envoyer le message
+                        </button>
+                    </div>
+                    
+                    <div id="userMessageSuccess" class="alert success hidden">
+                        <i class="fas fa-check-circle"></i>
+                        <p>Votre message a été envoyé avec succès ! L'administrateur vous répondra bientôt.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
